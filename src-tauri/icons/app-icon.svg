@@ -1,0 +1,49 @@
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="tile-bg" x1="120" y1="20" x2="900" y2="1004" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FDFCF9"/>
+      <stop offset="55%" stop-color="#FAF9F5"/>
+      <stop offset="100%" stop-color="#EFECE3"/>
+    </linearGradient>
+    <linearGradient id="tile-border" x1="512" y1="4" x2="512" y2="1020" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.96"/>
+      <stop offset="100%" stop-color="#D7D2C6" stop-opacity="0.9"/>
+    </linearGradient>
+    <radialGradient id="lens-glass" cx="38%" cy="32%" r="72%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="72%" stop-color="#FAF8F2"/>
+      <stop offset="100%" stop-color="#F1EEE6"/>
+    </radialGradient>
+    <linearGradient id="terracotta-arc" x1="240" y1="180" x2="800" y2="820" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E5896A"/>
+      <stop offset="50%" stop-color="#D97757"/>
+      <stop offset="100%" stop-color="#C46040"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Full-bleed Windows 11 Squircle Tile (matches WeChat / NetEase taskbar optical size) -->
+  <rect x="4" y="4" width="1016" height="1016" rx="236" fill="url(#tile-bg)"/>
+  <rect x="12" y="12" width="1000" height="1000" rx="228" stroke="url(#tile-border)" stroke-width="14"/>
+
+  <!-- Subtle outer optical hair-ring -->
+  <circle cx="512" cy="512" r="392" stroke="#141413" stroke-opacity="0.06" stroke-width="10"/>
+
+  <!-- Inner Warm Ivory Lens Field -->
+  <circle cx="512" cy="512" r="328" fill="url(#lens-glass)"/>
+
+  <!-- Precision Warm-Stone Base Ring -->
+  <circle cx="512" cy="512" r="328" stroke="#D5D0C5" stroke-width="64"/>
+
+  <!-- Signature Anthropic Terracotta Focus Arc (~225 deg) -->
+  <path
+    d="M 280.1 280.1 A 328 328 0 1 1 512 840"
+    stroke="url(#terracotta-arc)"
+    stroke-width="70"
+    stroke-linecap="round"
+  />
+
+  <!-- Asymmetric Editorial Subtitle Bars inside the Lens -->
+  <rect x="318" y="460" width="236" height="70" rx="35" fill="#181715"/>
+  <rect x="586" y="460" width="124" height="70" rx="35" fill="#D97757"/>
+  <rect x="318" y="572" width="284" height="54" rx="27" fill="#181715" fill-opacity="0.4"/>
+</svg>

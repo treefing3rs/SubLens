@@ -1,0 +1,334 @@
+.assistantTurn {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 2px 2px 6px;
+  animation: msgEnterSoft var(--dur-base, 240ms) var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+.assistantMark {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.claudeSpark {
+  display: inline-block;
+  color: var(--accent);
+  font-size: 13px;
+  line-height: 1;
+}
+
+.claudeSparkStreaming {
+  animation: msgSparkleBreathe 1.4s var(--ease-smooth, cubic-bezier(0.4, 0, 0.2, 1)) infinite;
+}
+
+.assistantProse {
+  font-family: var(--font-serif);
+  font-size: 14.5px;
+  line-height: 1.78;
+  color: var(--text-primary);
+  word-break: break-word;
+  user-select: text;
+}
+
+.assistantProse p {
+  margin: 0 0 10px;
+}
+
+.assistantProse p:last-child {
+  margin-bottom: 0;
+}
+
+.assistantProse strong {
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.assistantProse code {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: var(--bg-subtle);
+}
+
+.stepCard {
+  display: flex;
+  flex-direction: column;
+  margin: 2px 0;
+  border-radius: 10px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-warm);
+  width: 100%;
+  overflow: hidden;
+  transition: border-color var(--dur-fast, 150ms) var(--ease-smooth, ease),
+    background var(--dur-fast, 150ms) var(--ease-smooth, ease);
+  animation: msgEnterSoft var(--dur-base, 240ms) var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+.stepCardActive {
+  border-color: var(--accent-border);
+  background: color-mix(in srgb, var(--bg-surface) 92%, var(--accent) 8%);
+}
+
+.stepCardError {
+  border-color: color-mix(in srgb, var(--danger) 42%, var(--border-warm) 58%);
+}
+
+.stepHeader {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 1.4;
+  text-align: left;
+  cursor: default;
+  transition: background var(--dur-fast, 150ms) var(--ease-smooth, ease),
+    color var(--dur-fast, 150ms) var(--ease-smooth, ease);
+}
+
+.stepHeaderClickable {
+  cursor: pointer;
+}
+
+.stepHeaderClickable:hover {
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+}
+
+.stepIcons {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.stepKindIcon {
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.stepStateSpin {
+  color: var(--accent);
+  flex-shrink: 0;
+  animation: msgStepSpin 1s linear infinite;
+}
+
+.stepStateDone {
+  color: var(--sage);
+  flex-shrink: 0;
+}
+
+.stepStateError {
+  color: var(--danger);
+  flex-shrink: 0;
+}
+
+.stepSummary {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stepRight {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.stepErrorBadge {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 99px;
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 14%, transparent);
+}
+
+.stepDuration {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.stepChevron {
+  color: var(--text-muted);
+  transition: transform var(--dur-fast, 150ms) var(--ease-out-expo, ease);
+}
+
+.stepChevronOpen {
+  transform: rotate(90deg);
+}
+
+.stepDetailAccordion {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows var(--dur-base, 240ms) var(--ease-out-expo, ease),
+    opacity var(--dur-fast, 150ms) var(--ease-smooth, ease);
+}
+
+.stepDetailOpen {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.stepDetailInner {
+  overflow: hidden;
+}
+
+.stepDetailPre {
+  margin: 0;
+  padding: 7px 10px 8px;
+  border-top: 1px solid var(--border-warm);
+  background: var(--bg-subtle);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 160px;
+  overflow-y: auto;
+  user-select: text;
+}
+
+.checkpointDivider {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0;
+  animation: msgEnterSoft var(--dur-base, 240ms) var(--ease-out-expo, ease);
+}
+
+.checkpointLine {
+  flex: 1;
+  height: 1px;
+  background: var(--border-warm);
+}
+
+.checkpointPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 9px;
+  border-radius: 99px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-warm);
+  font-size: 10.5px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.liveWorkingBar {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 2px;
+  padding: 4px 10px;
+  border-radius: 99px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-warm);
+  color: var(--text-secondary);
+  font-size: 11.5px;
+  width: fit-content;
+  max-width: 100%;
+  animation: msgEnterSoft var(--dur-fast, 150ms) var(--ease-out-expo, ease);
+}
+
+.liveWorkingText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.liveWorkingTime {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+.turnErrorBox {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--danger) 10%, var(--bg-surface) 90%);
+  border: 1px solid color-mix(in srgb, var(--danger) 35%, transparent);
+  color: var(--danger);
+  font-size: 12px;
+  line-height: 1.5;
+  user-select: text;
+}
+
+.retryBtn {
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border-warm);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 11.5px;
+  cursor: pointer;
+}
+
+.turnMeta {
+  margin-top: 4px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 11px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes msgEnterSoft {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes msgStepSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes msgSparkleBreathe {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.92);
+  }
+}

@@ -1,0 +1,456 @@
+/* Cinema Transparent Floating Clickable Subtitle + Mini Warm-Charcoal Dict Card */
+
+.overlayRoot {
+  --bg-card: rgba(31, 30, 29, 0.94);
+  --bg-scrim: rgba(20, 20, 19, 0.72);
+  --bg-subtle: rgba(255, 255, 255, 0.08);
+  --bg-input: rgba(20, 20, 19, 0.86);
+  --border-warm: rgba(244, 243, 238, 0.14);
+  --border-strong: rgba(244, 243, 238, 0.24);
+  --text-primary: #faf9f5;
+  --text-secondary: #cfcbc0;
+  --text-muted: #9b968c;
+  --accent: #d97757;
+  --accent-hover: #e58869;
+  --accent-soft: rgba(217, 119, 87, 0.24);
+  --accent-border: rgba(217, 119, 87, 0.55);
+
+  --font-serif: 'Newsreader', 'Noto Serif SC', Georgia, 'Source Han Serif SC',
+    'Hiragino Mincho ProN', 'Yu Mincho', 'Songti SC', 'SimSun', serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI Variable', 'Segoe UI',
+    'PingFang SC', 'Hiragino Kaku Gothic ProN', 'Microsoft YaHei', sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', Consolas, monospace;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.32, 0.64, 1);
+  --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px 6px;
+  background: transparent;
+  font-family: var(--font-sans);
+  color: var(--text-primary);
+  user-select: none;
+  overflow: hidden;
+}
+
+/* Inline browser-preview wrapper (mimics Tauri owned overlay window) */
+.inlinePreviewAnchor {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(calc(100vw - 48px), 1080px);
+  z-index: 35;
+  pointer-events: none;
+  transition: bottom 240ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.inlinePreviewAnchor .overlayRoot {
+  height: auto;
+  padding: 0;
+}
+
+.inlinePreviewAnchor .miniCard,
+.inlinePreviewAnchor .subWrapper {
+  pointer-events: auto;
+}
+
+@keyframes cardPop {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes cueFade {
+  from {
+    opacity: 0.45;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Option A: Compact Warm-Charcoal Floating Offline Dictionary Card */
+.miniCard {
+  width: min(100%, 660px);
+  padding: 11px 14px;
+  border-radius: 13px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-warm);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.52), 0 2px 8px rgba(0, 0, 0, 0.3);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  animation: cardPop 220ms var(--ease-out-expo);
+}
+
+.cardTop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.cardHeadRow {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.headword {
+  font-family: var(--font-serif);
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.reading {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--accent-hover);
+}
+
+.posText {
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.sourcePill {
+  font-size: 10px;
+  padding: 1px 7px;
+  border-radius: 99px;
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+}
+
+.closeBtn {
+  height: 24px;
+  width: 24px;
+  border-radius: 7px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 140ms var(--ease-smooth), color 140ms var(--ease-smooth);
+}
+
+.closeBtn:hover {
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+}
+
+.meaning {
+  font-family: var(--font-serif);
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--text-secondary);
+  white-space: pre-line;
+  max-height: 62px;
+  overflow-y: auto;
+  user-select: text;
+}
+
+.actionRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-top: 7px;
+  border-top: 1px solid var(--border-warm);
+}
+
+.chip {
+  height: 26px;
+  padding: 0 9px;
+  border-radius: 7px;
+  border: 1px solid var(--border-warm);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-primary);
+  font-size: 11.5px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 140ms var(--ease-smooth),
+    border-color 140ms var(--ease-smooth),
+    transform 90ms var(--ease-spring);
+}
+
+.chip:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: var(--border-strong);
+}
+
+.chip:active {
+  transform: scale(0.96);
+}
+
+.chipAccent {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+.chipAccent:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+.askForm {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex: 1 1 170px;
+  min-width: 150px;
+}
+
+.askInput {
+  flex: 1;
+  min-width: 0;
+  height: 26px;
+  padding: 0 9px;
+  border-radius: 7px;
+  border: 1px solid var(--border-warm);
+  background: var(--bg-input);
+  color: var(--text-primary);
+  font-size: 11.5px;
+  outline: none;
+}
+
+.askInput:focus {
+  border-color: var(--accent);
+}
+
+.askInput::placeholder {
+  color: var(--text-muted);
+}
+
+/* Wrapper holding hover-only mini tweak bar + floating clickable subtitle */
+.subWrapper {
+  position: relative;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 28px;
+}
+
+.tweakBar {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%) translateY(4px);
+  width: max-content;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px;
+  border-radius: 99px;
+  background: rgba(24, 23, 22, 0.9);
+  border: 1px solid var(--border-warm);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.42);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms var(--ease-smooth), transform 180ms var(--ease-out-expo);
+  z-index: 5;
+}
+
+.subWrapper:hover .tweakBar,
+.subWrapperDragging .tweakBar {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(-50%) translateY(0);
+}
+
+.dragHandle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 21px;
+  width: 24px;
+  border-radius: 99px;
+  color: var(--text-secondary);
+  cursor: ns-resize;
+  flex-shrink: 0;
+  transition: background 120ms var(--ease-smooth), color 120ms var(--ease-smooth);
+}
+
+.dragHandle:hover,
+.subWrapperDragging .dragHandle {
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--text-primary);
+}
+
+.tweakDivider {
+  width: 1px;
+  height: 12px;
+  background: var(--border-warm);
+  margin: 0 2px;
+}
+
+.tweakBtn {
+  height: 21px;
+  padding: 0 6px;
+  border: none;
+  border-radius: 99px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 120ms var(--ease-smooth), color 120ms var(--ease-smooth);
+}
+
+.tweakBtn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--text-primary);
+}
+
+.tweakBtnActive {
+  background: var(--accent-soft);
+  color: var(--accent-hover);
+}
+
+.tweakValue {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--text-muted);
+  min-width: 28px;
+  text-align: center;
+}
+
+/* Floating Clickable Subtitle Strip */
+.subPill {
+  max-width: 100%;
+  padding: 8px 18px 9px;
+  border-radius: 12px;
+  background: var(--bg-scrim);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.36);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  animation: cueFade 140ms var(--ease-out-expo);
+  transition: background 180ms var(--ease-smooth),
+    border-color 180ms var(--ease-smooth),
+    box-shadow 180ms var(--ease-smooth);
+}
+
+/* No-backdrop mode: pure transparent background with anime-grade crisp dark outline */
+.subPillBare {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  padding: 4px 12px;
+}
+
+.subPrimary {
+  font-family: var(--font-serif);
+  font-size: var(--sub-font-size, 24px);
+  font-weight: 500;
+  line-height: 1.72;
+  text-align: center;
+  color: #ffffff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85), 0 0 10px rgba(0, 0, 0, 0.45);
+}
+
+.subPillBare .subPrimary {
+  font-weight: 600;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 2.8px rgba(14, 14, 14, 0.88);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8), 0 2px 10px rgba(0, 0, 0, 0.55);
+}
+
+.subSecondary {
+  font-size: calc(var(--sub-font-size, 24px) * 0.62);
+  line-height: 1.4;
+  text-align: center;
+  color: #e6e3da;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+}
+
+.subPillBare .subSecondary {
+  color: #f8f7f2;
+  font-weight: 500;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 2px rgba(14, 14, 14, 0.88);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.82), 0 2px 8px rgba(0, 0, 0, 0.52);
+}
+
+.token {
+  display: inline-block;
+  padding: 0 2px;
+  border-radius: 6px;
+  transition: background 120ms var(--ease-smooth), color 120ms var(--ease-smooth);
+}
+
+.tokenSelectable {
+  cursor: pointer;
+}
+
+.tokenSelectable:hover {
+  background: var(--accent-soft);
+}
+
+.tokenSelected,
+.tokenSelected:hover {
+  background: var(--accent);
+  color: #ffffff;
+  -webkit-text-stroke: 0;
+  text-shadow: none;
+}
+
+.ruby rt {
+  font-family: var(--font-sans);
+  font-size: 0.48em;
+  color: #f4b29a;
+  font-weight: 500;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.92);
+}
+
+.subPillBare .ruby rt {
+  paint-order: stroke fill;
+  -webkit-text-stroke: 1.5px rgba(14, 14, 14, 0.9);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.82);
+}
+
+.tokenSelected .ruby rt {
+  color: #fff3ee;
+  -webkit-text-stroke: 0;
+  text-shadow: none;
+}
+
+.rubyHover rt {
+  opacity: 0;
+  transition: opacity 130ms var(--ease-smooth);
+}
+
+.tokenSelectable:hover .rubyHover rt,
+.tokenSelected .rubyHover rt {
+  opacity: 1;
+}

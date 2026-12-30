@@ -1,0 +1,23 @@
+{
+  "name": "SubLens",
+  "short_name": "SubLens",
+  "description": "SubLens 局域网伴看与 AI 语言学习播放器",
+  "start_url": "/?mobile=1",
+  "display": "standalone",
+  "background_color": "#1F1E1D",
+  "theme_color": "#1F1E1D",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "256x256",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

@@ -1,0 +1,1835 @@
+/* ==========================================================================
+   SubLens — iOS-First LAN Companion Shell (v2 Ergonomic Overhaul)
+   100% Aligned with docs/DESIGN_SYSTEM.md (Warm Parchment / Warm Charcoal)
+   - Crisp native Japanese <ruby> inline typesetting (zero loose spacing)
+   - Tight edge-to-edge iPhone full-screen (no oversized bottom chin)
+   - Bilibili comment-style collapsible video/sub header for spacious AI Chat
+   - Smooth 90° forced-landscape transition with Dynamic Island clearance
+   ========================================================================== */
+
+.root {
+  /* Exact Warm Parchment tokens from docs/DESIGN_SYSTEM.md */
+  --bg-canvas: #faf9f5;
+  --bg-sidebar: #f2f0ea;
+  --bg-surface: #ffffff;
+  --bg-subtle: #efece4;
+  --bg-hover: #e7e3d8;
+  --text-primary: #141413;
+  --text-secondary: #5c5a54;
+  --text-muted: #8c887f;
+  --border-warm: #e2dfd5;
+  --border-strong: #cfcbc0;
+  --border-soft: #eae7dd;
+  --accent: #d97757;
+  --accent-hover: #c6613f;
+  --accent-soft: rgba(217, 119, 87, 0.13);
+  --accent-border: rgba(217, 119, 87, 0.36);
+  --accent-ring: rgba(217, 119, 87, 0.34);
+  --sage: #5c764e;
+  --sage-soft: rgba(120, 140, 93, 0.15);
+  --slate-blue: #4a78b0;
+  --danger: #c94a4a;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.32, 0.64, 1);
+  --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+  --dur-instant: 90ms;
+  --dur-fast: 150ms;
+  --dur-base: 240ms;
+  --dur-slow: 300ms;
+
+  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC',
+    'Hiragino Sans', system-ui, sans-serif;
+  /* Editorial serif stack: Newsreader (Anthropic-style Latin) + Noto Serif SC (subsetted via Google Fonts) -> clean PingFang fallback offline */
+  --font-serif: 'Newsreader', 'Noto Serif SC', ui-serif, 'New York', Georgia,
+    'PingFang SC', -apple-system, serif;
+  /* Dedicated Japanese Mincho stack for Japanese subtitles (100% native iOS coverage, zero fallback!) */
+  --font-ja-serif: 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif SC', Georgia, serif;
+  --font-mono: 'SF Mono', ui-monospace, Menlo, monospace;
+
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overflow: hidden;
+  user-select: none;
+  overscroll-behavior: none;
+  transition: background var(--dur-base) var(--ease-smooth),
+    color var(--dur-base) var(--ease-smooth);
+}
+
+/* iOS Home Screen PWA standalone cold-start fix: 100vh is the only unit covering behind Dynamic Island + Home Indicator */
+@media (display-mode: standalone), (display-mode: fullscreen) {
+  .root {
+    height: 100vh;
+  }
+}
+
+.dark {
+  /* Exact Warm Charcoal tokens from docs/DESIGN_SYSTEM.md */
+  --bg-canvas: #1f1e1d;
+  --bg-sidebar: #181716;
+  --bg-surface: #282724;
+  --bg-subtle: #2e2d29;
+  --bg-hover: #363530;
+  --text-primary: #f4f3ee;
+  --text-secondary: #b5b2a8;
+  --text-muted: #827e75;
+  --border-warm: #35342f;
+  --border-strong: #4a4841;
+  --border-soft: #2c2b27;
+  --accent: #d97757;
+  --accent-hover: #e58869;
+  --accent-soft: rgba(217, 119, 87, 0.16);
+  --accent-border: rgba(217, 119, 87, 0.42);
+  --accent-ring: rgba(217, 119, 87, 0.36);
+  --sage: #8da671;
+  --sage-soft: rgba(120, 140, 93, 0.2);
+  --slate-blue: #7aa7dc;
+  --danger: #e57373;
+}
+
+/* ---------- Top Header (Portrait — seamless behind Dynamic Island) ---------- */
+.topBar {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: calc(env(safe-area-inset-top, 0px) + 4px) 12px 6px;
+  min-height: calc(42px + env(safe-area-inset-top, 0px));
+  background: var(--bg-canvas);
+  border-bottom: 1px solid var(--border-warm);
+  transition: background var(--dur-base) var(--ease-smooth),
+    border-color var(--dur-base) var(--ease-smooth);
+}
+
+.brandGroup {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+}
+
+.brandIcon {
+  width: 21px;
+  height: 21px;
+  flex-shrink: 0;
+}
+
+.titleWrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.titleText {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.epPill {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.topActions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.iconBtn {
+  position: relative;
+  width: 33px;
+  height: 33px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background var(--dur-fast) var(--ease-smooth),
+    color var(--dur-fast) var(--ease-smooth),
+    transform var(--dur-instant) var(--ease-spring);
+}
+
+.iconBtn:active {
+  transform: scale(0.92);
+  background: var(--bg-subtle);
+}
+
+.themeIconSpin {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform var(--dur-slow) var(--ease-spring);
+}
+
+.themeIconSpinDark {
+  transform: rotate(180deg);
+}
+
+.iconBtnActive {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: var(--accent-ring);
+}
+
+.armedDot {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 7px;
+  height: 7px;
+  border-radius: 99px;
+  background: var(--accent);
+  box-shadow: 0 0 0 2px var(--bg-canvas);
+}
+
+/* ---------- Bilibili-Style Collapsible Top Media Region ---------- */
+.mediaRegion {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  max-height: 520px;
+  opacity: 1;
+  transition: max-height var(--dur-slow) var(--ease-out-expo),
+    opacity var(--dur-base) var(--ease-smooth);
+}
+
+.mediaRegionCollapsed {
+  max-height: 0px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Compact 44px Mini Player Bar shown when reading AI / Transcript / Library in expanded mode */
+.miniPlayBar {
+  flex-shrink: 0;
+  height: 44px;
+  padding: 0 12px;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-warm);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  animation: miniSlideIn var(--dur-base) var(--ease-out-expo);
+  transition: background var(--dur-base) var(--ease-smooth),
+    border-color var(--dur-base) var(--ease-smooth);
+}
+
+@keyframes miniSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.miniCueText {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--font-serif);
+  font-size: 13px;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Grabber handle bar between Media/Sub region and Bottom Study Pane */
+.sheetGrabberRow {
+  flex-shrink: 0;
+  height: 22px;
+  background: var(--bg-canvas);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  touch-action: manipulation;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.sheetGrabberPill {
+  width: 34px;
+  height: 4px;
+  border-radius: 99px;
+  background: var(--border-warm);
+}
+
+.sheetGrabberHint {
+  font-size: 10.5px;
+  color: var(--text-muted);
+}
+
+/* ---------- Video Stage (Portrait + Native Landscape + Smooth 90° Landscape) ---------- */
+.stageWrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 31vh;
+  flex-shrink: 0;
+  background: #000;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: none;
+  transition: transform var(--dur-slow) var(--ease-out-expo);
+}
+
+.cinemaStageWrap {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  aspect-ratio: auto;
+  background: #000;
+  z-index: 40;
+  animation: cinemaEnter var(--dur-slow) var(--ease-out-expo);
+}
+
+.cinemaRotated {
+  transform: rotate(90deg) translateY(-100%);
+  transform-origin: top left;
+  animation: cinemaRotateEnter var(--dur-slow) var(--ease-out-expo);
+}
+
+@keyframes cinemaEnter {
+  from {
+    opacity: 0.7;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes cinemaRotateEnter {
+  from {
+    opacity: 0.65;
+    transform: rotate(78deg) translateY(-100%) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(90deg) translateY(-100%) scale(1);
+  }
+}
+
+.videoEl {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #000;
+  display: block;
+  transition: filter 120ms ease;
+}
+
+.stageEmpty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 20px;
+  text-align: center;
+  color: #cfcbc0;
+  background: radial-gradient(circle at 50% 40%, #262522, #141312);
+}
+
+.stageEmptyTitle {
+  font-family: var(--font-serif);
+  font-size: 15.5px;
+  font-weight: 600;
+  color: #f4f3ee;
+}
+
+.stageEmptySub {
+  font-size: 12px;
+  color: #9e998e;
+  max-width: 280px;
+  line-height: 1.55;
+}
+
+.stageSpinner {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: rgba(12, 12, 11, 0.56);
+  color: #f4f3ee;
+  font-size: 12px;
+  pointer-events: none;
+  z-index: 14;
+}
+
+.spin {
+  animation: mobileSpin 0.9s linear infinite;
+}
+
+@keyframes mobileSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Bilibili-style Gesture OSD & Speed Pill */
+.speedHoldPill {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 5px 14px;
+  border-radius: 99px;
+  background: rgba(24, 23, 22, 0.86);
+  border: 1px solid rgba(217, 119, 87, 0.45);
+  color: #faf9f5;
+  font-size: 12.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+  z-index: 22;
+  backdrop-filter: blur(10px);
+  white-space: nowrap;
+  animation: osdPopX var(--dur-fast) var(--ease-spring);
+}
+
+.gestureOsd {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  min-width: 152px;
+  padding: 10px 18px;
+  border-radius: 14px;
+  background: rgba(20, 19, 18, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #faf9f5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+  z-index: 24;
+  backdrop-filter: blur(12px);
+  animation: osdPopCenter var(--dur-fast) var(--ease-spring);
+}
+
+.gestureOsdTime {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.gestureOsdDelta {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.gestureOsdBar {
+  width: 112px;
+  height: 3px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.22);
+  overflow: hidden;
+}
+
+.gestureOsdFill {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 99px;
+}
+
+.gestureToast {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 5px 13px;
+  border-radius: 99px;
+  background: rgba(24, 23, 22, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #faf9f5;
+  font-size: 12px;
+  font-weight: 600;
+  pointer-events: none;
+  z-index: 20;
+  backdrop-filter: blur(8px);
+  white-space: nowrap;
+  animation: osdPopX var(--dur-fast) var(--ease-spring);
+}
+
+/* Touch HUD overlay on Video */
+.videoHud {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.56) 0%,
+    rgba(0, 0, 0, 0.04) 28%,
+    rgba(0, 0, 0, 0.06) 68%,
+    rgba(0, 0, 0, 0.74) 100%
+  );
+  opacity: 1;
+  transition: opacity var(--dur-base) var(--ease-smooth);
+  z-index: 12;
+}
+
+.videoHudHidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.hudTopRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  color: #faf9f5;
+}
+
+/* Native landscape: avoid left/right notches */
+.cinemaStageWrap .hudTopRow {
+  padding: 12px max(20px, env(safe-area-inset-right, 20px)) 8px
+    max(20px, env(safe-area-inset-left, 20px));
+}
+
+/* Forced 90° clockwise rotation: physical TOP (status bar + Dynamic Island, ~54px) is on visual LEFT! */
+.cinemaRotated .hudTopRow {
+  padding: 12px max(20px, env(safe-area-inset-bottom, 20px)) 8px
+    max(56px, calc(env(safe-area-inset-top, 48px) + 8px));
+}
+
+.hudBadge {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  padding: 2px 7px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.14);
+  color: #f4f3ee;
+  backdrop-filter: blur(6px);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.hudCenterRow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  z-index: 13;
+  pointer-events: none;
+}
+
+.hudPlayBtn {
+  width: 54px;
+  height: 54px;
+  border-radius: 99px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(24, 23, 22, 0.72);
+  color: #faf9f5;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(10px);
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+  transition: transform var(--dur-instant) var(--ease-spring),
+    border-color var(--dur-fast) var(--ease-smooth);
+}
+
+.hudPlayBtn:active {
+  transform: scale(0.92);
+}
+
+.hudPlayBtnLoading {
+  border-color: rgba(217, 119, 87, 0.55);
+}
+
+.bufferingCircle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 54px;
+  height: 54px;
+  border-radius: 99px;
+  background: rgba(24, 23, 22, 0.72);
+  border: 1px solid rgba(217, 119, 87, 0.55);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(10px);
+  pointer-events: none;
+  z-index: 14;
+  animation: osdPopCenter var(--dur-fast) var(--ease-spring);
+}
+
+.hudLockBtn {
+  position: absolute;
+  left: max(18px, env(safe-area-inset-left, 18px));
+  top: 50%;
+  transform: translateY(-50%);
+  width: 38px;
+  height: 38px;
+  border-radius: 99px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(24, 23, 22, 0.68);
+  color: #faf9f5;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(8px);
+  z-index: 18;
+  cursor: pointer;
+}
+
+.cinemaRotated .hudLockBtn {
+  left: max(56px, calc(env(safe-area-inset-top, 48px) + 8px));
+}
+
+.hudBottomRow {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px 12px 8px;
+}
+
+.cinemaStageWrap .hudBottomRow {
+  padding: 6px max(20px, env(safe-area-inset-right, 20px)) 14px
+    max(20px, env(safe-area-inset-left, 20px));
+}
+
+.cinemaRotated .hudBottomRow {
+  padding: 6px max(20px, env(safe-area-inset-bottom, 20px)) 14px
+    max(56px, calc(env(safe-area-inset-top, 48px) + 8px));
+}
+
+.scrubberRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.timeMono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  color: #e6e3d8;
+  min-width: 40px;
+  text-align: center;
+}
+
+.scrubberHitArea {
+  position: relative;
+  flex: 1;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.scrubberRail {
+  width: 100%;
+  height: 4px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.28);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.scrubberFill {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 99px;
+}
+
+.scrubberThumb {
+  position: absolute;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  border-radius: 99px;
+  background: var(--accent);
+  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.52);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  transition: transform var(--dur-instant) var(--ease-spring);
+}
+
+.scrubberThumbDragging {
+  transform: translate(-50%, -50%) scale(1.28);
+}
+
+.hudMiniControls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.hudMiniGroup {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hudPillBtn {
+  height: 27px;
+  padding: 0 9px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(24, 23, 22, 0.66);
+  color: #faf9f5;
+  font-size: 11.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background var(--dur-fast) var(--ease-smooth),
+    transform var(--dur-instant) var(--ease-spring);
+}
+
+.hudPillBtn:active {
+  transform: scale(0.94);
+}
+
+.hudPillBtnActive {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+/* ---------- Portrait Clickable Subtitle Deck (Compact & Crisp Inline Ruby!) ---------- */
+.subDeck {
+  flex-shrink: 0;
+  background: var(--bg-canvas);
+  padding: 8px 12px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: background var(--dur-base) var(--ease-smooth);
+}
+
+.subBox {
+  height: 92px;
+  flex-shrink: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 4px;
+  padding: 4px 6px;
+  background: transparent;
+}
+
+/* CRITICAL FIX: Native inline typography for crisp Japanese kerning & aligned <ruby> baselines! */
+.subPrimary {
+  display: block;
+  width: 100%;
+  text-align: center;
+  font-family: var(--font-serif);
+  line-height: 1.46;
+  color: var(--text-primary);
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+.subPrimaryJa {
+  font-family: var(--font-ja-serif);
+  line-height: 1.82;
+}
+
+.subSecondary {
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+.subPlaceholder {
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+/* Inline tokens: ZERO horizontal gap for Japanese so characters flow like real Japanese typography! */
+.token {
+  display: inline;
+  vertical-align: baseline;
+  border-radius: 4px;
+  padding: 2px 0;
+  transition: background var(--dur-fast) var(--ease-smooth),
+    color var(--dur-fast) var(--ease-smooth);
+}
+
+.tokenEn {
+  padding: 1px 1.5px;
+}
+
+.tokenSelectable {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.tokenSelectable:active {
+  background: var(--accent-soft);
+}
+
+.tokenSelected {
+  background: var(--accent);
+  color: #fff !important;
+  padding: 2px 3px;
+}
+
+.token ruby {
+  ruby-align: center;
+  ruby-position: over;
+}
+
+.token ruby rt {
+  font-family: var(--font-sans);
+  font-size: 0.5em;
+  line-height: 1;
+  color: #f4b29a;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.root:not(.dark) .token ruby rt {
+  color: #c6613f;
+}
+
+.tokenSelected ruby rt {
+  color: #fff3ee;
+  -webkit-text-stroke: 0;
+  text-shadow: none;
+}
+
+.subToolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+}
+
+.subToolbarGroup {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.chipBtn {
+  height: 28px;
+  padding: 0 9px;
+  border-radius: 8px;
+  border: 1px solid var(--border-warm);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 11.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background var(--dur-fast) var(--ease-smooth),
+    border-color var(--dur-fast) var(--ease-smooth),
+    color var(--dur-fast) var(--ease-smooth),
+    transform var(--dur-instant) var(--ease-spring);
+}
+
+.chipBtn:active {
+  transform: scale(0.95);
+}
+
+.chipBtnAccent {
+  background: var(--accent-soft);
+  border-color: var(--accent-ring);
+  color: var(--accent);
+}
+
+.chipBtnSolid {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+/* ---------- Main Scrollable Pane ---------- */
+.paneBody {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 10px 14px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  background: var(--bg-canvas);
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-warm) transparent;
+  transition: background var(--dur-base) var(--ease-smooth);
+}
+
+.tabPaneContent {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  animation: tabContentEnter var(--dur-fast) var(--ease-out-expo);
+}
+
+.paneBody::-webkit-scrollbar {
+  width: 4px;
+}
+
+.paneBody::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.paneBody::-webkit-scrollbar-thumb {
+  background: var(--border-warm);
+  border-radius: 99px;
+}
+
+/* ---------- Tight Bottom Tab Bar with Spring Sliding Terracotta Indicator ---------- */
+.bottomTabBar {
+  position: relative;
+  flex-shrink: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding-top: 4px;
+  padding-bottom: max(6px, env(safe-area-inset-bottom, 0px));
+  background: var(--bg-sidebar);
+  border-top: 1px solid var(--border-warm);
+  transition: background var(--dur-base) var(--ease-smooth),
+    border-color var(--dur-base) var(--ease-smooth);
+}
+
+.tabIndicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 25%;
+  height: 2px;
+  pointer-events: none;
+  display: flex;
+  justify-content: center;
+  will-change: transform;
+  transition: transform var(--dur-base) var(--ease-spring);
+}
+
+.tabIndicator::after {
+  content: '';
+  width: 34px;
+  height: 2px;
+  border-radius: 99px;
+  background: var(--accent);
+}
+
+.tabBtn {
+  height: 44px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-size: 10.5px;
+  font-weight: 500;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: color var(--dur-fast) var(--ease-smooth),
+    transform var(--dur-instant) var(--ease-spring);
+}
+
+.tabBtn:active {
+  transform: scale(0.94);
+}
+
+.tabBtnActive {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* ---------- Collapsible Section Header & Bidirectional Accordion ---------- */
+.recentAccordion {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows var(--dur-base) var(--ease-out-expo),
+    opacity var(--dur-fast) var(--ease-smooth);
+}
+
+.recentAccordionOpen {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.recentAccordionInner {
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.sectionTitle {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  letter-spacing: 0.02em;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 2px;
+}
+
+.collapseToggleBtn {
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 4px 2px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.chevronAnim {
+  transition: transform var(--dur-base) var(--ease-out-expo);
+}
+
+.chevronCollapsed {
+  transform: rotate(-90deg);
+}
+
+.countPill {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  padding: 1px 6px;
+  border-radius: 99px;
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+}
+
+.card {
+  border-radius: 14px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-warm);
+  padding: 11px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: background var(--dur-base) var(--ease-smooth),
+    border-color var(--dur-base) var(--ease-smooth);
+}
+
+.cardEnter {
+  animation: enterSoft var(--dur-base) var(--ease-out-expo);
+}
+
+.dictCard {
+  border-color: var(--accent-border);
+  background: var(--bg-surface);
+  animation: enterSoft var(--dur-base) var(--ease-out-expo);
+}
+
+.dictHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.dictWord {
+  font-family: var(--font-serif);
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.dictReading {
+  font-size: 13px;
+  color: var(--accent);
+  margin-left: 6px;
+}
+
+.dictMeaning {
+  font-family: var(--font-serif);
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+  white-space: pre-line;
+}
+
+.presetRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.listRow {
+  width: 100%;
+  text-align: left;
+  border: 1px solid var(--border-warm);
+  border-radius: 12px;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background var(--dur-fast) var(--ease-smooth),
+    border-color var(--dur-fast) var(--ease-smooth),
+    transform var(--dur-instant) var(--ease-spring);
+}
+
+.listRow:active {
+  background: var(--bg-subtle);
+  transform: scale(0.985);
+}
+
+.listRowActive {
+  border-color: var(--accent-ring);
+  background: var(--accent-soft);
+}
+
+.listRowMain {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.listRowTitle {
+  font-size: 13.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.listRowSub {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.progressTrack {
+  width: 100%;
+  height: 3px;
+  border-radius: 99px;
+  background: var(--bg-subtle);
+  overflow: hidden;
+  margin-top: 2px;
+}
+
+.progressFill {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 99px;
+}
+
+/* Explorer Breadcrumb */
+.crumbBar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-warm);
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+/* Integrated Compact Claude-style Composer with Soft Top Fade */
+.composerWrap {
+  position: relative;
+  flex-shrink: 0;
+  padding: 6px 12px 6px;
+  background: var(--bg-canvas);
+  transition: background var(--dur-base) var(--ease-smooth);
+}
+
+.composerFade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -30px;
+  height: 30px;
+  background: linear-gradient(to bottom, transparent, var(--bg-canvas));
+  pointer-events: none;
+  z-index: 6;
+}
+
+.scrollBottomBtn {
+  position: absolute;
+  right: 16px;
+  top: -42px;
+  width: 32px;
+  height: 32px;
+  border-radius: 99px;
+  border: 1px solid var(--border-warm);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+  cursor: pointer;
+  z-index: 8;
+  animation: fadeIn var(--dur-fast) var(--ease-out-expo);
+}
+
+.composerCard {
+  border-radius: 15px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-warm);
+  padding: 7px 9px 7px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.composerMeta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.composerRow {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.composerInput {
+  flex: 1;
+  min-height: 34px;
+  max-height: 124px;
+  padding: 5px 2px;
+  border: none;
+  background: transparent;
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.42;
+  resize: none;
+  outline: none;
+  overflow-y: auto;
+}
+
+/* Lightweight Explorer Sort Strip */
+.sortStrip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.sortModes {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+/* Dict Phonetic & POS Pills */
+.dictMetaRow {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.dictPhonetic {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.dictPosPill {
+  font-size: 10.5px;
+  padding: 1px 6px;
+  border-radius: 99px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-warm);
+  color: var(--text-secondary);
+}
+
+/* Categorized Antigravity Model Picker Sheet */
+.modelFamilyCard {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-warm);
+}
+
+.modelFamilyHeader {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.modelEffortRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.modelEffortBtn {
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 99px;
+  border: 1px solid var(--border-warm);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background var(--dur-fast) var(--ease-smooth),
+    border-color var(--dur-fast) var(--ease-smooth),
+    color var(--dur-fast) var(--ease-smooth),
+    transform var(--dur-instant) var(--ease-spring);
+}
+
+.modelEffortBtn:active {
+  transform: scale(0.94);
+}
+
+.modelEffortBtnActive {
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.sendBtn {
+  width: 32px;
+  height: 32px;
+  border-radius: 99px;
+  border: none;
+  background: var(--accent);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: background var(--dur-fast) var(--ease-smooth),
+    transform var(--dur-instant) var(--ease-spring),
+    opacity var(--dur-fast) var(--ease-smooth);
+}
+
+.sendBtn:active:not(:disabled) {
+  transform: scale(0.91);
+}
+
+.sendBtn:disabled {
+  opacity: 0.42;
+}
+
+.msgUser {
+  align-self: flex-end;
+  max-width: 86%;
+  padding: 9px 13px;
+  border-radius: 16px 16px 4px 16px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-warm);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-primary);
+  animation: enterSoft var(--dur-base) var(--ease-out-expo);
+}
+
+.msgAssistant {
+  align-self: stretch;
+  font-family: var(--font-serif);
+  font-size: 14.5px;
+  line-height: 1.65;
+  color: var(--text-primary);
+  user-select: text;
+  animation: enterSoft var(--dur-base) var(--ease-out-expo);
+}
+
+.frameThumb {
+  width: 100%;
+  max-height: 150px;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 1px solid var(--border-warm);
+  margin-top: 4px;
+}
+
+/* Transcript Search */
+.searchInput {
+  width: 100%;
+  height: 36px;
+  padding: 0 12px 0 34px;
+  border-radius: 10px;
+  border: 1px solid var(--border-warm);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 15px;
+  outline: none;
+}
+
+.searchWrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.searchIcon {
+  position: absolute;
+  left: 11px;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+/* ---------- Floating Subtitles & Mini Dict in Cinema Mode ---------- */
+.cinemaFloatingSub {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: min(86%, 760px);
+  padding: 5px 14px;
+  border-radius: 12px;
+  background: rgba(24, 23, 22, 0.74);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  backdrop-filter: blur(10px);
+  text-align: center;
+  z-index: 15;
+  transition: bottom var(--dur-base) var(--ease-out-expo);
+}
+
+.cinemaFloatingSubNoBackdrop {
+  background: transparent;
+  border-color: transparent;
+  backdrop-filter: none;
+  padding: 2px 8px;
+}
+
+.cinemaFloatingSubPrimary {
+  display: block;
+  text-align: center;
+  font-family: var(--font-serif);
+  font-weight: 500;
+  line-height: 1.75;
+  color: #ffffff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85), 0 0 10px rgba(0, 0, 0, 0.45);
+}
+
+.cinemaFloatingSubPrimary.subPrimaryJa {
+  font-family: var(--font-ja-serif);
+}
+
+/* Desktop-parity crisp anime-grade dark outline when black backdrop is OFF (legible even on bright scenes!) */
+.cinemaFloatingSubNoBackdrop .cinemaFloatingSubPrimary {
+  font-weight: 600;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 2.6px rgba(14, 14, 14, 0.88);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.82), 0 2px 10px rgba(0, 0, 0, 0.55);
+}
+
+.cinemaFloatingSubSecondary {
+  font-size: 12.5px;
+  color: #e6e3da;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+  margin-top: 2px;
+}
+
+.cinemaFloatingSubNoBackdrop .cinemaFloatingSubSecondary {
+  color: #f8f7f2;
+  font-weight: 500;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 1.9px rgba(14, 14, 14, 0.88);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.82), 0 2px 8px rgba(0, 0, 0, 0.52);
+}
+
+.cinemaFloatingSub .token ruby rt {
+  color: #f4b29a;
+  font-weight: 500;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.92);
+}
+
+.cinemaFloatingSubNoBackdrop .token ruby rt {
+  paint-order: stroke fill;
+  -webkit-text-stroke: 1.4px rgba(14, 14, 14, 0.92);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+}
+
+.cinemaFloatingSub .tokenSelected {
+  -webkit-text-stroke: 0;
+  text-shadow: none;
+}
+
+.cinemaMiniDict {
+  position: absolute;
+  top: 52px;
+  right: 18px;
+  width: min(310px, 78%);
+  max-height: 58%;
+  overflow-y: auto;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: rgba(40, 39, 36, 0.95);
+  border: 1px solid rgba(217, 119, 87, 0.42);
+  color: #f4f3ee;
+  backdrop-filter: blur(14px);
+  z-index: 19;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+  transform-origin: top right;
+  animation: popoverEnter var(--dur-base) var(--ease-spring);
+}
+
+/* ---------- Bottom Sheet Modal (Power / Tracks & Sub Studio / Model / Hidden PIN) ---------- */
+.sheetBackdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.68);
+  backdrop-filter: blur(6px);
+  z-index: 120;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  animation: fadeIn var(--dur-fast) var(--ease-smooth);
+}
+
+.sheetPanel {
+  position: relative;
+  z-index: 121;
+  isolation: isolate;
+  width: 100%;
+  max-width: 520px;
+  max-height: 82vh;
+  overflow-y: auto;
+  border-radius: 20px 20px 0 0;
+  background: var(--bg-surface);
+  border-top: 1px solid var(--border-warm);
+  padding: 16px 16px calc(18px + max(6px, env(safe-area-inset-bottom, 0px)));
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  animation: slideUp var(--dur-base) var(--ease-out-expo);
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(32px);
+    opacity: 0.5;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes enterSoft {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes tabContentEnter {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes popoverEnter {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes osdPopX {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) scale(1);
+  }
+}
+
+@keyframes osdPopCenter {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+.sheetHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sheetTitle {
+  font-size: 16px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.settingRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-warm);
+}
+
+.settingLabel {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.settingSub {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.rangeInput {
+  width: 126px;
+  accent-color: var(--accent);
+}
+
+.syncTopRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.syncStepGrid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+}
+
+.syncStepGrid .chipBtn {
+  justify-content: center;
+  padding: 0 4px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+}
+
+.syncVal {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent);
+  min-width: 52px;
+  text-align: center;
+}
+
+.powerGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.powerTile {
+  height: 44px;
+  border-radius: 12px;
+  border: 1px solid var(--border-warm);
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--dur-fast) var(--ease-smooth),
+    transform var(--dur-instant) var(--ease-spring);
+}
+
+.powerTile:active {
+  transform: scale(0.95);
+}
+
+.powerTileDanger {
+  background: rgba(229, 115, 115, 0.14);
+  border-color: rgba(229, 115, 115, 0.42);
+  color: #e57373;
+}
+
+.powerBanner {
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-ring);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+/* ---------- PIN Pairing Screen ---------- */
+.pinScreen {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: calc(28px + env(safe-area-inset-top, 0px)) 20px
+    calc(28px + env(safe-area-inset-bottom, 0px));
+  gap: 18px;
+  text-align: center;
+  background: var(--bg-canvas);
+}
+
+.pinInput {
+  width: 190px;
+  height: 54px;
+  border-radius: 14px;
+  border: 1.5px solid var(--border-warm);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: 0.35em;
+  text-align: center;
+  outline: none;
+}
+
+.pinInput:focus {
+  border-color: var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root,
+  .root *,
+  .root *::before,
+  .root *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

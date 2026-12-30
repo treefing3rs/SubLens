@@ -1,0 +1,14 @@
+node_modules/
+dist/
+dist-portable/
+src-tauri/target/
+src-tauri/resources/mpv/
+src-tauri/resources/dict/
+src-tauri/resources/ffmpeg/
+.sublens.local.json
+.env
+.env.*
+.sublens/
+*.log
+.DS_Store
+Thumbs.db
